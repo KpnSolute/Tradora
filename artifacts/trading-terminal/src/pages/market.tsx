@@ -28,7 +28,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Activity, TrendingUp, TrendingDown, Minus, BarChart2, Zap, X, ChevronDown } from 'lucide-react';
-import { cn, formatPrice, formatNumber } from '@/lib/utils';
+import { cn, formatPrice, formatNumber, formatCompactPrice } from '@/lib/utils';
 import { TradingChart } from '@/components/trading-chart';
 import { useLiveTicker } from '@/lib/use-live-ticker';
 
@@ -258,7 +258,7 @@ export default function Market() {
         
         {/* Header Strip */}
         <div className="flex flex-col md:flex-row md:items-center justify-between p-4 border border-border bg-card gap-4">
-          <div className="flex items-center gap-6">
+          <div className="flex items-center gap-6 flex-wrap min-w-0">
             <h1 className="text-3xl font-bold tracking-tight">{safeSymbol}</h1>
             
             <div className="flex flex-col">
@@ -290,23 +290,30 @@ export default function Market() {
             </div>
           </div>
 
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-right">
-            <div>
-              <div className="text-[10px] text-muted-foreground mb-1">24H HIGH</div>
-              <div className="text-sm font-bold">{ticker ? formatPrice(ticker.high24h, 4) : '---'}</div>
+          {/* Compact values so four stats never run into each other in a narrow strip. */}
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-x-6 gap-y-3 text-right md:ml-auto shrink-0">
+            <div className="min-w-0">
+              <div className="text-[10px] text-muted-foreground mb-1 whitespace-nowrap">24H HIGH</div>
+              <div className="text-sm font-bold tabular-nums whitespace-nowrap">
+                {ticker ? formatCompactPrice(ticker.high24h) : '---'}
+              </div>
             </div>
-            <div>
-              <div className="text-[10px] text-muted-foreground mb-1">24H LOW</div>
-              <div className="text-sm font-bold">{ticker ? formatPrice(ticker.low24h, 4) : '---'}</div>
+            <div className="min-w-0">
+              <div className="text-[10px] text-muted-foreground mb-1 whitespace-nowrap">24H LOW</div>
+              <div className="text-sm font-bold tabular-nums whitespace-nowrap">
+                {ticker ? formatCompactPrice(ticker.low24h) : '---'}
+              </div>
             </div>
-            <div>
-              <div className="text-[10px] text-muted-foreground mb-1">24H VOL</div>
-              <div className="text-sm font-bold">{ticker ? formatNumber(ticker.volume24h) : '---'}</div>
+            <div className="min-w-0">
+              <div className="text-[10px] text-muted-foreground mb-1 whitespace-nowrap">24H VOL</div>
+              <div className="text-sm font-bold tabular-nums whitespace-nowrap">
+                {ticker ? formatNumber(ticker.volume24h) : '---'}
+              </div>
             </div>
-            <div>
-              <div className="text-[10px] text-muted-foreground mb-1">VOL (QUOTE)</div>
-              <div className="text-sm font-bold">
-                {ticker ? formatPrice(ticker.volume24h * ticker.price, 0) : '---'}
+            <div className="min-w-0">
+              <div className="text-[10px] text-muted-foreground mb-1 whitespace-nowrap">VOL (QUOTE)</div>
+              <div className="text-sm font-bold tabular-nums whitespace-nowrap">
+                {ticker ? formatCompactPrice(ticker.volume24h * ticker.price) : '---'}
               </div>
             </div>
           </div>
