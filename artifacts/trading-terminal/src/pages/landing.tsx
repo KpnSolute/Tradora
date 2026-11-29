@@ -217,6 +217,7 @@ export default function Landing() {
             <Link href="/register" className="hover:text-foreground transition-colors tracking-widest">REGISTER</Link>
           </div>
         </div>
+        <p className="mt-4 text-center text-xs text-muted-foreground">© {new Date().getFullYear()} Jeremiah J. McDowell. All rights reserved.</p>
       </footer>
     </div>
   );
