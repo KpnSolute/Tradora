@@ -1,3 +1,4 @@
+import * as queryKeys from '@workspace/api-client-react';
 import React, { useState } from 'react';
 import { 
   useGetPortfolioSummary,
@@ -27,9 +28,9 @@ function ExchangeBadge({ exchange }: { exchange: string }) {
 }
 
 export default function Portfolio() {
-  const { data: summary } = useGetPortfolioSummary({ query: { refetchInterval: 10000 } });
-  const { data: positions } = useListPositions({ query: { refetchInterval: 5000 } });
-  const { data: unified, isLoading: unifiedLoading } = useGetUnifiedPortfolio({ query: { refetchInterval: 15000 } });
+  const { data: summary } = useGetPortfolioSummary({ query: { queryKey: queryKeys.getGetPortfolioSummaryQueryKey(), refetchInterval: 10000 } });
+  const { data: positions } = useListPositions({ query: { queryKey: queryKeys.getListPositionsQueryKey(), refetchInterval: 5000 } });
+  const { data: unified, isLoading: unifiedLoading } = useGetUnifiedPortfolio({ query: { queryKey: queryKeys.getGetUnifiedPortfolioQueryKey(), refetchInterval: 15000 } });
 
   const [showUnified, setShowUnified] = useState(true);
 

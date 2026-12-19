@@ -1,3 +1,4 @@
+import * as queryKeys from '@workspace/api-client-react';
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { useParams } from 'wouter';
 import { 
@@ -78,9 +79,9 @@ export default function Market() {
   const queryClient = useQueryClient();
   const [interval, setIntervalState] = useState<Interval>('1h');
   
-  const { data: ticker } = useGetMarketTicker(safeSymbol, { query: { refetchInterval: 5000 } });
-  const { data: candles } = useGetMarketCandles(safeSymbol, interval, { query: { refetchInterval: 30000 } });
-  const { data: signals } = useGetMarketSignals(safeSymbol, { query: { refetchInterval: 60000 } });
+  const { data: ticker } = useGetMarketTicker(safeSymbol, { query: { queryKey: queryKeys.getGetMarketTickerQueryKey(safeSymbol), refetchInterval: 5000 } });
+  const { data: candles } = useGetMarketCandles(safeSymbol, interval, { query: { queryKey: queryKeys.getGetMarketCandlesQueryKey(safeSymbol, interval), refetchInterval: 30000 } });
+  const { data: signals } = useGetMarketSignals(safeSymbol, { query: { queryKey: queryKeys.getGetMarketSignalsQueryKey(safeSymbol), refetchInterval: 60000 } });
   
   const createTrade = useCreateTrade();
   const placeAlpaca = usePlaceAlpacaOrder();

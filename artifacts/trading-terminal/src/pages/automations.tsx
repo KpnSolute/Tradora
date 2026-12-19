@@ -1,3 +1,4 @@
+import * as queryKeys from '@workspace/api-client-react';
 import React, { useState, useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -50,7 +51,7 @@ const BROKER_LABELS: Record<string, string> = {
 export default function Automations() {
   const queryClient = useQueryClient();
   const { user } = useAuth();
-  const { data: automations, isLoading } = useListAutomations({ query: { refetchInterval: 5000 } });
+  const { data: automations, isLoading } = useListAutomations({ query: { queryKey: queryKeys.getListAutomationsQueryKey(), refetchInterval: 5000 } });
   const { data: accounts } = useListAccounts();
   const { data: markets } = useListMarkets();
   const createAuto = useCreateAutomation();

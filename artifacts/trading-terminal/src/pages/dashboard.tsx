@@ -1,3 +1,4 @@
+import * as queryKeys from '@workspace/api-client-react';
 import React, { useEffect, useState, useRef, useMemo } from 'react';
 import { 
   useGetPortfolioSummary, 
@@ -12,13 +13,13 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { TrendingUp, TrendingDown, Activity, Plus, X, Search, DollarSign, Percent, List } from 'lucide-react';
 import { cn, formatPrice, formatPct, formatNumber, formatCompactPrice } from '@/lib/utils';
-import type { MarketTicker, WatchlistInput } from '@workspace/api-client-react/src/generated/api.schemas';
+import type { MarketTicker, WatchlistInput } from '@workspace/api-client-react';
 
 export default function Dashboard() {
   const queryClient = useQueryClient();
-  const { data: summary } = useGetPortfolioSummary({ query: { refetchInterval: 5000 } });
+  const { data: summary } = useGetPortfolioSummary({ query: { queryKey: queryKeys.getGetPortfolioSummaryQueryKey(), refetchInterval: 5000 } });
   const { data: watchlist } = useGetWatchlist();
-  const { data: trending } = useGetTrendingMarkets({ query: { refetchInterval: 5000 } });
+  const { data: trending } = useGetTrendingMarkets({ query: { queryKey: queryKeys.getGetTrendingMarketsQueryKey(), refetchInterval: 5000 } });
   const { data: markets } = useListMarkets();
   
   const addWatchlist = useAddToWatchlist();
