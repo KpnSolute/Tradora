@@ -31,4 +31,18 @@ From the repository root, run `node --test scripts/test-ea-paper.mjs scripts/tes
 
 Use one dedicated paper account and one server process. Do not start concurrent sessions on the same credentials, manually trade BTC/USD during a run, disconnect the account or restart the host. The in-memory session cannot coordinate multiple replicas or recover after a crash. There is no automatic restart. The server monitors exits, so interruptions can leave an open position. If status is uncertain, verify orders and holdings at Alpaca before any retry. The account storage inherited from Tradora needs a separate secrets-management review before a broader rollout.
 
-The eight-hour forward test uses the same strategy, server client and session logic under a local supervisor. A run with no qualifying signal is valid operational evidence but does not verify fills or profitability.
+## Eight-hour forward test · December 18–19, 2026
+
+**Completed with one automatic round trip and a small loss.** A local process ran the Tradora server client and Reversion Engine against Alpaca Paper from 10:52:09 p.m. to 6:52:09 a.m. Eastern. This exercised the order logic independently of the hosted UI. The UI and API route were tested separately with fixtures.
+
+| Check | Outcome |
+| --- | --- |
+| Monitoring | 1,918 ticks, 480 heartbeat records, zero logged errors |
+| Five-minute data | One startup bar plus 96 new bars, no gaps |
+| Entry | At 3:55 a.m. the long signal scored 70.41 against a threshold of 65. The market buy filled. |
+| Exit | At 4:30 a.m. the mean-reversion exit triggered. The runner sold the available quantity after reconciling it with the entry fill. |
+| Second signal | At 5:30 a.m. a score of 61.90 fell below the threshold. No order was placed. |
+| Reconciliation | A separate broker check confirmed both fills, zero BTC/USD holdings and zero open BTC/USD orders. |
+| Result | Approximately −$0.27 on the run’s fill values, including the reduced available BTC quantity. Additional charges were not independently reconciled. |
+
+This verifies one automated buy and exit under paper conditions. It does not demonstrate profitability or validate every failure path with the broker. The stop, target, exposure checks and loss limits were exercised separately in simulation.
