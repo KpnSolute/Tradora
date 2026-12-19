@@ -9,6 +9,7 @@ import { Layout } from '@/components/layout';
 import Login from '@/pages/login';
 import Register from '@/pages/register';
 import Landing from '@/pages/landing';
+import EALab from '@/pages/ea-lab';
 import Dashboard from '@/pages/dashboard';
 import Market from '@/pages/market';
 import Trades from '@/pages/trades';
@@ -48,6 +49,7 @@ function ProtectedArea() {
   return (
     <Layout>
       <Switch>
+        <Route path="/ea-lab" component={EALab} />
         <Route path="/dashboard" component={Dashboard} />
         <Route path="/market/:symbol" component={Market} />
         <Route path="/trades" component={Trades} />
