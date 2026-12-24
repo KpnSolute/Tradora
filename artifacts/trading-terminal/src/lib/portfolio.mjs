@@ -23,14 +23,20 @@ export function startOf(date) {
   return t + (tz.format(t) === "09" ? 0 : 3600000);
 }
 // Each row contains signals available only at the close of that row.
-export function prepare(bars, calendar, from = "2023-01-01", asOf = null) {
+export function prepare(
+  bars,
+  calendar,
+  from = "2023-01-01",
+  asOf = null,
+  universe = symbols,
+) {
   const days = calendar.map(({ date, close }) => ({
     date,
     t: startOf(date),
     len: close === "16:00" ? 78 : 42,
   }));
   const lookup = new Map(days.map((d) => [d.date, d]));
-  const series = symbols.map((symbol) => {
+  const series = universe.map((symbol) => {
     const m = new Map(),
       raw = [];
     let scale = 1,
@@ -106,8 +112,8 @@ export function prepare(bars, calendar, from = "2023-01-01", asOf = null) {
         up: c > past,
       };
     });
-    const green = first.filter((x) => x.r > 0).length,
-      trend = first.filter((x) => x.up).length >= 2;
+    const green = first.slice(0, 5).filter((x) => x.r > 0).length,
+      trend = first.slice(0, 5).filter((x) => x.up).length >= 2;
     const rows = Array.from({ length }, (_, j) => {
       const signals = [],
         quotes = [];

@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tradora · Paper Lab</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f3;color:#152e31;font:15px/1.5 system-ui,sans-serif}main,header{margin:auto;max-width:1140px;padding:0 24px}header,.line{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}header{height:78px;font-size:22px;font-weight:750;letter-spacing:-1px}header span,badge{font:600 12px ui-monospace,monospace;letter-spacing:1px;color:#046b59;background:#d7eee7;padding:7px 12px;border-radius:30px}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-1.9px;line-height:1.1;margin:18px 0 8px}h2{font-size:18px;margin:0 0 14px;letter-spacing:-.45px}p{margin:7px 0 16px}small,p{color:#516667;font-size:14px}section,aside{border:1px solid #d9e1df;background:white;border-radius:16px;padding:22px;margin-bottom:16px}.grid{display:grid;grid-template-columns:1.45fr 1fr;gap:22px;align-items:start}.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}label{font-size:13px;font-weight:620;display:block}input,select,button{font:inherit;color:inherit}input:not([type=checkbox]),select{width:100%;padding:11px;border:1px solid #c7d3d0;border-radius:8px;margin-top:5px;background:#fbfcfc;font-size:15px;font-weight:450}
+button{padding:11px 16px;background:#056555;color:white;border-radius:9px;border:0;font-weight:620;cursor:pointer}button:disabled,input:disabled{opacity:.5;cursor:default}button:hover:enabled{filter:brightness(1.15)}.secondary{background:#e6efed;color:#11554b}#stop{background:#fcddd9;color:#873729}#assets{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}#assets label{padding:9px 2px;text-align:center;border:1px solid #dde6e3;border-radius:7px;cursor:pointer}#assets label:has(:checked){background:#def5eb;color:#005846;border-color:#7fbdab}input{accent-color:#056555}aside{background:#102f33;color:#f4fffb;border:0}aside p,aside small{color:#bdd3ce}#profit{font-size:38px;letter-spacing:-1.6px;display:block;color:#a4efd2}#warning{background:#fff4dc;color:#71491e;padding:12px;border-radius:8px;font-size:13px}#notice{color:#a23222;overflow-wrap:anywhere}#events{max-height:335px;overflow:auto;font-size:13px;font-variant-numeric:tabular-nums}#events div{padding:10px 0;border-top:1px solid #e0e6e5}.box{margin:14px 0}fieldset{padding:0;border:none;margin:0;min-width:0}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #69cfae}dialog{width:min(94vw,430px);border:none;border-radius:16px;padding:24px}dialog::backdrop{background:#0e242999}
+@media(max-width:780px){.grid{display:block}main,header{padding:0 14px}section,aside{padding:16px}#assets{grid-template-columns:repeat(2,1fr)}.two{gap:9px}.line button{flex:1}header{height:64px}}
+</style>
+<header>◢ Tradora <span>ALPACA / PAPER ONLY</span></header>
+<main><!--PACK-->
+<h1>Automated paper trading</h1>
+<p>Choose a strategy and its markets. The local engine watches completed candles and manages one simulated position at a time.</p>
+<div class="grid"><fieldset id="settings">
+<section><h2>1 &nbsp; Connect a paper account</h2><div class="two">
+<label>API key ID<input id="key" type="password" autocomplete="off"></label>
+<label>Secret key<input id="secret" type="password" autocomplete="off"></label></div>
+<small>Use a dedicated, empty Alpaca paper account. Keys stay in local process memory.</small></section>
+<section><h2>2 &nbsp; Choose the signals</h2><div class="two">
+<label>Market<select id="market"><option value="stock">US stocks</option><option value="crypto">Crypto / USD</option></select></label>
+<label>Candle length<select id="minutes"></select></label></div>
+<div id="assets"></div>
+<label>Automated strategy<select id="strategy"></select></label>
+<p id="desc"></p>
+<label id="nightLabel"><input type="checkbox" id="overnight"> Hold closing entries until the next regular open</label>
+<div id="warning" class="box" hidden>Prices can gap past a stop overnight, including over weekends. Only closing entries can carry. The program must remain running.</div>
+</section>
+<section><h2>3 &nbsp; Set execution limits</h2><div class="two">
+<label>Buy amount · USD<input type="number" id="cash" min="1" max="10000" value="100" step=".01"></label>
+<label>Entry ceiling · USD<input type="number" id="limit" min=".00000001" step="any" placeholder="Market price"></label>
+<label>Stop loss · %<input type="number" id="stopPct" value="1" min=".1" max="20" step=".1"></label>
+<label>Take profit · %<input type="number" id="target" value="2" min=".1" max="50" step=".1"></label>
+<label>Session loss cutoff · USD<input type="number" id="loss" value="5" min=".01" max="1000" step=".01"></label>
+<label>Max entries · 1–5<input id="max" type="number" min="1" max="5" value="3"></label>
+<label>Session hours · 1–120<input id="hours" type="number" min="1" max="120" value="24"></label></div>
+<p>Select one symbol to set a maximum limit price. A qualifying signal is still required. Blank uses a market order. Unfilled orders are marked for cancellation after 45 seconds.</p>
+</section></fieldset>
+<div><aside><div class="line"><h2>Session monitor</h2><badge id="status">OFF</badge></div>
+<small>Realized trading P/L before fees</small><strong id="profit">$0.00</strong>
+<p id="position">No active session</p><p id="run"></p><small id="last">Waiting for configuration</small></aside>
+<section><h2>Automation</h2><p id="summary"></p>
+<div class="line"><button id="check" class="secondary">Verify setup</button><button id="start">Review &amp; start</button><button id="stop" disabled>Stop &amp; exit</button></div>
+<div id="notice" role="alert"></div>
+<p>Software stops need connectivity. Keep the computer awake and the server running. Closing the browser does not stop the bot. A closed stock market delays exits.</p>
+<small>Sessions use elapsed clock hours. Repeated errors block entries. An interrupted backend cannot resume automatically. Check orders and holdings in Alpaca before restarting.</small></section>
+<section><h2>Activity</h2><div id="events">No events yet.</div></section>
+<section><h2>What was tested?</h2><p>Five stocks · 917 eligible sessions · 2023–2026. The deep-dip combination with overnight exits made $138.04 in the historical simulation on $100 entries. Worst trade −$6.97. This was selected after testing many variants.</p><small>Other symbols, crypto and custom settings were outside that study. Paper fills, fees and polling can change results.</small></section></div></div>
+<dialog id="review"><h2>Authorize automated paper orders?</h2><p id="terms"></p><p>The backend will submit simulated buys and sells without individual confirmation. Stay available to monitor it.</p><div class="line"><button id="back" class="secondary">Cancel</button><button id="approve">Start paper bot</button></div></dialog>
+</main>
+<script>
+const token='LOCAL_TOKEN',local=location.protocol==='http:'&&location.hostname==='127.0.0.1', $=id=>document.getElementById(id)
+const markets={stock:['AAPL','MSFT','NVDA','AMZN','GOOGL','META','TSLA','SPY'],crypto:['BTC/USD','ETH/USD','SOL/USD','LTC/USD','BCH/USD','LINK/USD','DOGE/USD','AVAX/USD']}
+const plans={deep:['Three sessions · deep dip','Morning reversal or trend before 11 am, deep decline from 1 to 2 pm and a late pullback after 3 pm ET.'],active:['Three sessions · rebound','Morning signals, recovery from noon to 2 pm and closing pullbacks from 3 pm ET.'],morning:['Morning only','Opening reversal or Trend Rider from 9:35 to 10:55 am ET.'],midday:['Midday only','Deep declines during weak breadth from 1 to 2 pm ET.'],closing:['Closing only','Stocks up at least 1% since the open and down over 30 minutes, from 3 to 3:50 pm ET.'],trend:['Trend Rider','24/7 crypto trend continuation. Uses EMA, ADX and momentum.'],revert:['Reversion Engine','24/7 crypto oversold bounce in a rising trend.']}
+function options(id,pairs){$(id).replaceChildren(...pairs.map(([v,t])=>new Option(t,v)))}
+function market(){
+ const m=$('market').value,stock=m==='stock'
+ options('minutes',(stock?[5]:[5,15,30]).map(n=>[n,n+' minutes']))
+ options('strategy',(stock?['deep','active','morning','midday','closing']:['trend','revert']).map(k=>[k,plans[k][0]]))
+ $('assets').replaceChildren(...markets[m].map((s,i)=>{let l=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.value=s;c.checked=i<(stock?5:1);l.append(c,' '+s);return l}))
+ $('overnight').checked=false;$('limit').value='';update()
+}
+function config(){
+ const v=id=>+$(id).value
+ return {market:$('market').value,picks:Array.from(document.querySelectorAll('#assets input:checked'),x=>x.value),strategy:$('strategy').value,minutes:v('minutes'),cash:v('cash'),limit:$('limit').value?v('limit'):null,stop:v('stopPct'),target:v('target'),hours:v('hours'),max:v('max'),loss:v('loss'),overnight:$('overnight').checked}
+}
+function update(){
+ const k=$('strategy').value,night=['deep','active','closing'].includes(k)
+ $('nightLabel').hidden=!night;if(!night)$('overnight').checked=false
+ $('warning').hidden=!$('overnight').checked
+ $('desc').textContent=plans[k][1]
+ const c=config();$('limit').disabled=c.picks.length!==1;if($('limit').disabled)$('limit').value=''
+ $('summary').textContent=plans[k][0]+' · '+c.minutes+' min · '+c.picks.join(', ')+' · $'+c.cash+' per entry · '+c.max+' attempts over '+c.hours+'h · '+(c.overnight?'Overnight enabled':c.market==='stock'?'Same day':'24/7 market')
+}
+async function post(path,data={}){
+ const r=await fetch('/'+path,{method:'POST',headers:{'Content-Type':'application/json','X-Lab':token},body:JSON.stringify(data)})
+ const b=await r.json();if(!r.ok)throw Error(b.error||'Refresh the page to reconnect.');return b
+}
+let busy=false,active=false
+function buttons(){for(const id of ['key','secret','start','check'])$(id).disabled=active||busy||!local;$('settings').disabled=active||busy;$('stop').disabled=!active||busy}
+function render(r){
+ active=!!r.started&&!r.done
+ if(active&&r.config&&$('settings').dataset.session!==String(r.started)){
+ const c=r.config;$('settings').dataset.session=String(r.started);$('market').value=c.market;market()
+ for(const id of ['strategy','cash','limit','minutes','target','hours','max','loss'])$(id).value=c[id]??''
+ $('stopPct').value=c.stop;$('overnight').checked=c.overnight
+ document.querySelectorAll('#assets input').forEach(x=>x.checked=c.picks.includes(x.value));update()
+ }
+ buttons()
+ $('status').textContent=r.review?'REVIEW':r.done?'ENDED':r.stopping?'STOPPING':active?'RUNNING':'OFF'
+ $('profit').textContent='$'+(r.pnl||0).toFixed(2)
+ $('position').textContent=r.pending?'Pending '+r.pending:r.holding?r.holding.qty+' '+r.holding.symbol+' @ '+r.holding.entry+(r.holding.overnight?' · overnight eligible':''):active?'Flat · '+(r.status||'Scanning'):'No active session'
+ $('run').textContent=r.started?r.attempts+' entries attempted · End '+new Date(r.end).toLocaleString():''
+ $('last').textContent=r.last?'Last check '+new Date(r.last).toLocaleTimeString():'Waiting for first check'
+ if(r.error)$('notice').textContent=r.error;else if(active)$('notice').textContent=''
+ if(r.events)$('events').replaceChildren(...r.events.map(e=>{const d=document.createElement('div');d.textContent=new Date(e.at).toLocaleTimeString()+' · '+e.message;return d}))
+}
+async function action(path){
+ if(busy)return
+ busy=true;buttons();$('notice').textContent='Checking…'
+ try{
+ const data=path==='stop'?{}:{settings:config(),key:$('key').value.trim(),secret:$('secret').value.trim(),confirm:path==='start'?'PAPER':''}
+ const r=await post(path,data);$('notice').textContent=r.verified?'Verified · no order sent':''
+ if(!r.verified){$('key').value=$('secret').value='';render(r)}
+ }catch(e){$('notice').textContent=e.message}finally{busy=false;buttons()}
+}
+$('market').onchange=market;$('settings').oninput=update;$('settings').onchange=update
+$('check').onclick=()=>action('check');$('stop').onclick=()=>action('stop')
+$('start').onclick=()=>{const c=config();if(!c.picks.length||!$('key').value||!$('secret').value||!Array.from(document.querySelectorAll('input')).every(x=>x.reportValidity())){$('notice').textContent='Check credentials, symbols and settings.';return}
+ $('terms').textContent=$('summary').textContent+' · '+(c.limit?'Buy limit $'+c.limit:'Market entry')+' · Stop '+c.stop+'% · Target '+c.target+'% · Loss cutoff $'+c.loss;$('review').showModal()}
+$('back').onclick=()=>$('review').close();$('approve').onclick=()=>{$('review').close();action('start')}
+market();buttons()
+async function poll(){if(!busy)try{const r=await post('status');if(!busy)render(r)}catch{$('notice').textContent='Lost backend connection. Check Alpaca immediately.'}}
+if(local){poll();setInterval(poll,4000)}else $('notice').textContent='Preview only. Run the included server and open http://127.0.0.1:8787 to connect.'
+</script></html>

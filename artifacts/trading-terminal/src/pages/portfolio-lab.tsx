@@ -1,3 +1,19 @@
+import sessionsData from "@/lib/session-study.json";
+import { plans, sim } from "@/lib/sessions.mjs";
+const sessionNames: Record<string, string> = {
+  prior: "Previous pair",
+  morning: "Morning only",
+  deepOnly: "Midday · deep dip",
+  midday: "Midday · rebound",
+  closeFlat: "Closing · flat",
+  closeOvernight: "Closing · overnight",
+  morningMid: "Morning + rebound",
+  morningClose: "Morning + overnight",
+  fullFlat: "Rebound · flat",
+  fullOvernight: "Rebound · overnight",
+  deepFlat: "Deep dip · flat",
+  deepMid: "Deep dip · overnight",
+};
 import { useState, useEffect } from "react";
 import study from "@/lib/equity-study.json";
 import {
@@ -67,14 +83,25 @@ export default function PortfolioLab({ id, request }: Props) {
         const state: Snapshot = {
           action: day.rows.length === 78 ? "Session complete" : "Flat",
         };
-        const trades = replay(day, scope, mode, 3, null, 0, state);
+        const trades = plans[mode]
+          ? sim(
+              day,
+              scope === "Portfolio"
+                ? [0, 1, 2, 3, 4]
+                : [symbols.indexOf(scope)],
+              plans[mode],
+              3,
+              0,
+              state,
+            )
+          : replay(day, scope, mode, 3, null, 0, state);
         if (!done)
           setMessage(
             [
               day.date + " through " + et(last) + " ET",
               state.action,
               state.symbol,
-              state.key && names[state.key],
+              state.key && (names[state.key] ?? state.key),
               state.reason,
               state.entry &&
                 "Entry " +
@@ -221,6 +248,63 @@ export default function PortfolioLab({ id, request }: Props) {
         exploratory.
       </p>
       <div className="border-t border-border pt-4 space-y-2">
+        <h3 className="font-semibold">
+          Session engines · {scope} · {year}
+        </h3>
+        <p className="text-sm text-muted-foreground">
+          Matched study with 917 sessions across all years. Two dates excluded
+          for missing next-open data. Only closing entries can carry. Software
+          stops cannot protect overnight gaps.
+        </p>
+        <div className="overflow-x-auto">
+          <table className="text-sm w-full whitespace-nowrap text-right tabular-nums">
+            <thead>
+              <tr>
+                {[
+                  "Engine",
+                  "Net USD",
+                  "Trades",
+                  "AM",
+                  "Midday",
+                  "PM",
+                  "Overnight",
+                  "Worst trade",
+                  "Drawdown",
+                ].map((x) => (
+                  <th className="px-2 pb-2 first:text-left" key={x}>
+                    {x}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sessionsData
+                .filter((r) => r.year === year && r.scope === scope)
+                .sort((a, b) => b.net - a.net)
+                .map((r) => (
+                  <tr key={r.strategy} className="border-t border-border">
+                    <td className="text-left p-2">
+                      {sessionNames[r.strategy]}
+                    </td>
+                    {[
+                      usd(r.net),
+                      r.n,
+                      r.am,
+                      r.mid,
+                      r.pm,
+                      r.overnight,
+                      usd(r.worst),
+                      usd(r.dd),
+                    ].map((x, i) => (
+                      <td key={i} className="px-2">
+                        {x}
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+            </tbody>
+          </table>
+        </div>
         <h3 className="font-semibold">Today’s simulated scanner · {scope}</h3>
         <p className="text-sm text-muted-foreground">
           Replays completed bars from the open and refreshes every minute while
@@ -234,8 +318,8 @@ export default function PortfolioLab({ id, request }: Props) {
             value={mode}
             onChange={(e) => setMode(e.target.value)}
           >
-            {Object.entries(names)
-              .filter(([k]) => k !== "adaptive")
+            {Object.entries({ ...names, ...sessionNames })
+              .filter(([k]) => k !== "adaptive" && k !== "prior")
               .map(([k, v]) => (
                 <option key={k} value={k}>
                   {v}
