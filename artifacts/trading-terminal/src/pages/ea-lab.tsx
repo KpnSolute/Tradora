@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo } from "react";
+import PortfolioLab from "./portfolio-lab";
 import { Link } from "wouter";
 import { useListAccounts } from "@workspace/api-client-react";
 import { BOTS, backtest, barsFixture, buildIndicators } from "@/lib/ea.mjs";
@@ -70,6 +71,7 @@ export default function EALab() {
           </Link>
         )}
       </header>
+      <PortfolioLab key={"portfolio"+account?.id} id={account?.id??0} request={request}/>
       <AutoSession
         key={"auto" + account?.id}
         id={account?.id ?? 0}

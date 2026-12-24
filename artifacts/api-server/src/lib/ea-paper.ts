@@ -89,6 +89,19 @@ export function paperLab(
   }
   return {
     check,
+    async calendar() {
+      const day = (t: number) => new Date(t).toISOString().slice(0, 10);
+      const now = Date.now();
+      const result = await call(
+        paper +
+          "calendar?start=" +
+          day(now - 65 * 86400000) +
+          "&end=" +
+          day(now),
+      );
+      if (!Array.isArray(result)) throw Error("No calendar");
+      return result.map(({ date, close }) => ({ date, close }));
+    },
     async btcExposure() {
       const positions = await call(paper + "positions");
       const orders = await call(

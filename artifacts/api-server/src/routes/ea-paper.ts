@@ -123,6 +123,9 @@ router.all("/ea-paper/:account/:action", async (req, res) => {
       case "check":
         res.json(await lab.check());
         break;
+      case "calendar":
+        res.json(await lab.calendar());
+        break;
       case "bars":
         res.json(await lab.bars(String(req.query.symbol)));
         break;
